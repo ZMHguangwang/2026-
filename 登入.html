@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日专属登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            padding: 20px;
+            animation: gradientBG 10s ease infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ffa500, #4ecdc4);
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .user-box {
+            position: relative;
+            margin-bottom: 35px;
+        }
+
+        .user-box input {
+            width: 100%;
+            padding: 18px 0;
+            font-size: 18px;
+            color: #333;
+            border: none;
+            border-bottom: 2px solid #e0e0e0;
+            outline: none;
+            background: transparent;
+            transition: 0.4s;
+        }
+
+        .user-box label {
+            position: absolute;
+            top: 18px;
+            left: 0;
+            font-size: 18px;
+            color: #999;
+            pointer-events: none;
+            transition: 0.4s;
+        }
+
+        .user-box input:focus,
+        .user-box input:valid {
+            border-bottom-color: #ff6b6b;
+        }
+
+        .user-box input:focus ~ label,
+        .user-box input:valid ~ label {
+            top: -22px;
+            font-size: 16px;
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .user-box .underline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b6b, #ffa500);
+            transition: 0.4s;
+        }
+
+        .user-box input:focus ~ .underline {
+            width: 100%;
+        }
+
+        .remember {
+            margin: 25px 0;
+            color: #666;
+            font-size: 15px;
+        }
+
+        .remember label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .remember input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ff6b6b;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: #ff4757;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .success-message {
+            color: #2ed573;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .hint {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            color: #666;
+            font-size: 15px;
+            border-left: 5px solid #4ecdc4;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .hint strong {
+            color: #333;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .hint p {
+            margin-bottom: 8px;
+        }
+
+        .hint p:last-child {
+            margin-bottom: 0;
+        }
+
+        .birthday-icon {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .attempts {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 20px;
+            }
+
+            .login-box h2 {
+                font-size: 26px;
+            }
+
+            .birthday-icon {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <div class="birthday-icon">🎁</div>
+        <h2>生日专属访问</h2>
+        <div class="subtitle">仅限特定人员访问生日页面</div>
+
+        <form id="birthdayForm">
+            <div class="user-box">
+                <input type="text" name="username" id="username" required>
+                <label>输入特定姓名</label>
+                <span class="underline"></span>
+            </div>
+            <div class="user-box">
+                <input type="password" name="password" id="password" required>
+                <label>输入对应生日 (YYYY-MM-DD)</label>
+                <span class="underline"></span>
+            </div>
+            <div class="remember">
+                <label><input type="checkbox" id="remember">记住我</label>
+            </div>
+            <button type="submit" id="submitBtn">进入生日页面</button>
+
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+            <div class="attempts" id="attempts">尝试次数: <span id="attemptCount">0</span></div>
+        </form>
+
+        <div class="hint">
+            <strong>重要提示：</strong>
+            <p>• 只有输入正确的姓名和对应的生日才能访问</p>
+            <p>• 生日格式必须为：YYYY-MM-DD（例如：2000-12-25）</p>
+            <p>• 尝试次数会被记录，最多允许5次错误尝试</p>
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // 在这里设置允许登录的用户名和生日
+        // 请修改下面的值
+        // ==============================
+        const ALLOWED_USERNAME = "小明"; // 改为您允许的用户名
+        const ALLOWED_BIRTHDAY = "2000-12-25"; // 改为对应的生日，格式：YYYY-MM-DD
+        // ==============================
+
+        // 初始化变量
+        let attemptCount = 0;
+        const MAX_ATTEMPTS = 5;
+
+        // DOM元素
+        const form = document.getElementById('birthdayForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const attemptCountDisplay = document.getElementById('attemptCount');
+        const submitBtn = document.getElementById('submitBtn');
+        const rememberCheckbox = document.getElementById('remember');
+
+        // 从本地存储加载尝试次数和记住的用户名
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedAttempts = localStorage.getItem('birthdayLoginAttempts');
+            if (savedAttempts) {
+                attemptCount = parseInt(savedAttempts);
+                attemptCountDisplay.textContent = attemptCount;
+            }
+
+            const savedUsername = localStorage.getItem('birthdayRememberedUsername');
+            if (savedUsername && rememberCheckbox.checked) {
+                usernameInput.value = savedUsername;
+            }
+        });
+
+        // 表单提交处理
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            // 清除之前的消息
+            clearMessages();
+
+            // 验证输入
+            if (!username || !password) {
+                showError('请填写姓名和生日');
+                return;
+            }
+
+            // 验证生日格式
+            const birthdayRegex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!birthdayRegex.test(password)) {
+                showError('生日格式不正确，请使用 YYYY-MM-DD 格式');
+                return;
+            }
+
+            // 验证具体的日期有效性
+            const date = new Date(password);
+            if (isNaN(date.getTime())) {
+                showError('无效的日期，请检查生日是否正确');
+                return;
+            }
+
+            // 增加尝试次数
+            attemptCount++;
+            attemptCountDisplay.textContent = attemptCount;
+            localStorage.setItem('birthdayLoginAttempts', attemptCount);
+
+            // 检查是否超过最大尝试次数
+            if (attemptCount >= MAX_ATTEMPTS) {
+                showError(`尝试次数过多，请稍后再试`);
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '已锁定';
+                submitBtn.style.background = '#ccc';
+                return;
+            }
+
+            // 验证用户名和生日是否匹配预设值
+            if (username === ALLOWED_USERNAME && password === ALLOWED_BIRTHDAY) {
+                // 登录成功
+                showSuccess(`登录成功！欢迎 ${ALLOWED_USERNAME}！`);
+                submitBtn.innerHTML = '进入中...';
+
+                // 如果勾选了记住我，保存用户名
+                if (rememberCheckbox.checked) {
+                    localStorage.setItem('birthdayRememberedUsername', username);
+                }
+
+                // 模拟跳转到生日页面
+                setTimeout(function() {
+                    // 在实际应用中，这里会跳转到实际的生日页面
+                    // window.location.href = 'birthday-page.html';
+
+                    // 这里只是演示，显示一个成功消息
+                    document.querySelector('.login-box').innerHTML = `
+                        <div class="birthday-icon">🎉</div>
+                        <h2>生日快乐！</h2>
+                        <div style="text-align: center; margin: 30px 0;">
+                            <p style="font-size: 20px; color: #333; margin-bottom: 20px;">
+                                欢迎 ${ALLOWED_USERNAME}！🎂
+                            </p>
+                            <p style="color: #666; margin-bottom: 10px;">
+                                今天是你的特别日子！
+                            </p>
+                            <p style="color: #666;">
+                                生日：${ALLOWED_BIRTHDAY}
+                            </p>
+                        </div>
+                        <button onclick="location.reload()" style="margin-top: 20px;">返回登录</button>
+                    `;
+                }, 1500);
+            } else {
+                // 登录失败
+                const remainingAttempts = MAX_ATTEMPTS - attemptCount;
+                let errorMsg = '姓名或生日不正确';
+
+                if (remainingAttempts > 0) {
+                    errorMsg += `，还剩 ${remainingAttempts} 次尝试机会`;
+                }
+
+                showError(errorMsg);
+
+                // 清空密码输入框
+                passwordInput.value = '';
+
+                // 给输入框添加错误动画
+                usernameInput.style.borderBottomColor = '#ff4757';
+                passwordInput.style.borderBottomColor = '#ff4757';
+
+                setTimeout(() => {
+                    usernameInput.style.borderBottomColor = '';
+                    passwordInput.style.borderBottomColor = '';
+                }, 1000);
+            }
+        });
+
+        // 显示错误消息
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.opacity = '1';
+
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                errorMessage.style.opacity = '0';
+            }, 3000);
+        }
+
+        // 显示成功消息
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.opacity = '1';
+
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                successMessage.style.opacity = '0';
+            }, 3000);
+        }
+
+        // 清除所有消息
+        function clearMessages() {
+            errorMessage.style.opacity = '0';
+            successMessage.style.opacity = '0';
+        }
+
+        // 添加输入框交互效果
+        document.querySelectorAll('.user-box input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+
+            // 实时验证输入
+            input.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    this.style.borderBottomColor = '#4ecdc4';
+                } else {
+                    this.style.borderBottomColor = '';
+                }
+            });
+        });
+
+        // 页面加载时显示预设的用户名和生日（仅提示）
+        console.log(`允许的用户名: ${ALLOWED_USERNAME}`);
+        console.log(`允许的生日: ${ALLOWED_BIRTHDAY}`);
+    </script>
+</body>
+</html>
